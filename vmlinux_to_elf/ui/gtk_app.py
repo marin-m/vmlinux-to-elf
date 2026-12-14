@@ -119,11 +119,7 @@ class MyApp(Adw.Application):
             error('Caught Python exception: \n' + tb_string)
 
             if self.window:
-                dialog = Adw.AlertDialog.new(
-                    '⚠️ Caught Python exception', tb_string
-                )
-                dialog.add_response('ok', 'Ok')
-                dialog.choose(None, None, None)
+                self.window.alert_popup('⚠️ Caught Python exception', tb_string)
 
         sys.excepthook = error_handler
 
@@ -136,13 +132,7 @@ class MyApp(Adw.Application):
                         files[0].load_bytes_finish(result)[0].get_data()
                     )
                 except GLib.GError as err:
-                    dialog = Adw.AlertDialog.new(
-                        'Could not read file', err.message
-                    )
-                    dialog.add_response('ok', 'Ok')
-                    dialog.set_default_response('ok')
-                    dialog.set_close_response('ok')
-                    dialog.choose(self.window, None, None)
+                    self.window.alert_popup('Could not read file', err.message)
                 else:
                     self.window.update_kernel_path(
                         _trim_path(files[0].get_path()),
@@ -340,13 +330,7 @@ class MyWindow(Adw.ApplicationWindow):
                 ].get_data()
             except GLib.GError as err:
                 self.selection_spinner_row.set_visible(False)
-                dialog = Adw.AlertDialog.new(
-                    'Could not read file', err.message
-                )
-                dialog.add_response('ok', 'Ok')
-                dialog.set_default_response('ok')
-                dialog.set_close_response('ok')
-                dialog.choose(self, None, None)
+                self.alert_popup('Could not read file', err.message)
             else:
                 self.update_kernel_path(
                     _trim_path(open_result.get_path()),
@@ -384,13 +368,7 @@ class MyWindow(Adw.ApplicationWindow):
                     if not err.matches(
                         Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED
                     ):
-                        dialog = Adw.AlertDialog.new(
-                            'Could not open file', err.message
-                        )
-                        dialog.add_response('ok', 'Ok')
-                        dialog.set_default_response('ok')
-                        dialog.set_close_response('ok')
-                        dialog.choose(self, None, None)
+                        self.alert_popup('Could not open file', err.message)
                 else:
                     self.kernel_string_row.set_visible(False)
                     self.unpacking_row.set_visible(False)
@@ -453,13 +431,9 @@ class MyWindow(Adw.ApplicationWindow):
                                 Gtk.DialogError.quark(),
                                 Gtk.DialogError.DISMISSED,
                             ):
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Could not open file', err.message
                                 )
-                                dialog.add_response('ok', 'Ok')
-                                dialog.set_default_response('ok')
-                                dialog.set_close_response('ok')
-                                dialog.choose(self, None, None)
                         else:
                             try:
                                 open_result.replace_contents(
@@ -471,14 +445,9 @@ class MyWindow(Adw.ApplicationWindow):
                                 )
 
                             except GLib.GError as err:
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Could not write file', err.message
                                 )
-
-                                dialog.add_response('ok', 'Ok')
-                                dialog.set_default_response('ok')
-                                dialog.set_close_response('ok')
-                                dialog.choose(self, None, None)
 
                             else:
                                 toast = Adw.Toast.new(
@@ -518,13 +487,7 @@ class MyWindow(Adw.ApplicationWindow):
                     if not err.matches(
                         Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED
                     ):
-                        dialog = Adw.AlertDialog.new(
-                            'Could not open file', err.message
-                        )
-                        dialog.add_response('ok', 'Ok')
-                        dialog.set_default_response('ok')
-                        dialog.set_close_response('ok')
-                        dialog.choose(self, None, None)
+                        self.alert_popup('Could not open file', err.message)
                 else:
                     self.navigation.push_by_tag('loading_page')
                     self.wait_spinner.set_paintable(
@@ -572,18 +535,14 @@ class MyWindow(Adw.ApplicationWindow):
                                 )
 
                             except GLib.GError as err:
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Could not write file', err.message
                                 )
 
                             else:
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Kernel successfully wrote', None
                                 )
-                            dialog.add_response('ok', 'Ok')
-                            dialog.set_default_response('ok')
-                            dialog.set_close_response('ok')
-                            dialog.choose(self, None, None)
 
                         GLib.idle_add(processing_done)
 
@@ -608,13 +567,7 @@ class MyWindow(Adw.ApplicationWindow):
                     if not err.matches(
                         Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED
                     ):
-                        dialog = Adw.AlertDialog.new(
-                            'Could not open file', err.message
-                        )
-                        dialog.add_response('ok', 'Ok')
-                        dialog.set_default_response('ok')
-                        dialog.set_close_response('ok')
-                        dialog.choose(self, None, None)
+                        self.alert_popup('Could not open file', err.message)
                 else:
                     self.navigation.push_by_tag('loading_page')
                     self.wait_spinner.set_paintable(
@@ -646,18 +599,14 @@ class MyWindow(Adw.ApplicationWindow):
                                 )
 
                             except GLib.GError as err:
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Could not write file', err.message
                                 )
 
                             else:
-                                dialog = Adw.AlertDialog.new(
+                                self.alert_popup(
                                     'Symbols file successfully wrote', None
                                 )
-                            dialog.add_response('ok', 'Ok')
-                            dialog.set_default_response('ok')
-                            dialog.set_close_response('ok')
-                            dialog.choose(self, None, None)
 
                         GLib.idle_add(processing_done)
 
@@ -815,13 +764,7 @@ class MyWindow(Adw.ApplicationWindow):
 
                     self.navigation.pop_to_tag('main_page')
 
-                    dialog = Adw.AlertDialog.new(
-                        'Could not open kernel', plain_error
-                    )
-                    dialog.add_response('ok', 'Ok')
-                    dialog.set_default_response('ok')
-                    dialog.set_close_response('ok')
-                    dialog.choose(self, None, None)
+                    self.alert_popup('Could not open kernel', plain_error)
 
                 GLib.idle_add(update_ui_invalid_file_cb, err)
 
@@ -1030,6 +973,13 @@ class MyWindow(Adw.ApplicationWindow):
         thread = Thread(target=detection_thread)
         thread.daemon = True
         thread.start()
+
+    def alert_popup(self, *args):
+        dialog = Adw.AlertDialog.new(*args)
+        dialog.add_response('ok', 'Ok')
+        dialog.set_default_response('ok')
+        dialog.set_close_response('ok')
+        dialog.choose(self, None, None)
 
 
 def main():
